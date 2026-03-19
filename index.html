@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRIDHARUN - Premium Dining</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo">SRIDHARUN - RESTAURANT</div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="toggleAdmin(false)">Menu</a></li>
+                    <li><a href="#" onclick="toggleAdmin(true)">Management</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Main Website View -->
+        <div id="website-view">
+            <section class="hero">
+                <h1>SRIDHARUN - FOODS</h1>
+                <p>Authentic Flavors, Premium Experience</p>
+            </section>
+
+            <div class="main-content">
+                <main>
+                    <div class="section-title" style="margin-bottom: 2rem;">
+                        <h2>Our Menu</h2>
+                        <div style="width: 50px; height: 3px; background: var(--primary); margin-top: 0.5rem;"></div>
+                    </div>
+                    <div id="menu-grid" class="menu-grid">
+                        <!-- Menu items will be injected here -->
+                    </div>
+                </main>
+
+                <aside id="cart-sidebar" class="cart-sidebar">
+                    <div class="cart-header">
+                        <h3>Your Order</h3>
+                        <span id="cart-count">0 Items</span>
+                    </div>
+                    <div id="cart-items" class="cart-items">
+                        <div style="text-align: center; color: var(--text-muted); padding-top: 2rem;">
+                            Your cart is empty
+                        </div>
+                    </div>
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="subtotal">₹0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>GST (5%)</span>
+                            <span id="tax">₹0.00</span>
+                        </div>
+                        <div class="total-row summary-row">
+                            <span>Total</span>
+                            <span id="total">₹0.00</span>
+                        </div>
+                        <div class="cart-actions">
+                            <button class="btn btn-secondary" onclick="clearCart()">Clear</button>
+                            <button class="btn btn-primary" onclick="printBill()">Print Bill</button>
+                            <button class="btn btn-primary btn-full" onclick="showPayment()">Pay Now</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Management View -->
+        <div id="admin-view" class="admin-panel">
+            <div class="admin-header">
+                <h2>Restaurant Management</h2>
+                <button class="btn btn-secondary" onclick="toggleAdmin(false)">Back to Menu</button>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('manage-menu', event)">Manage Menu</div>
+                <div class="tab" onclick="switchTab('sales-report', event)">Sales Report</div>
+            </div>
+
+            <div id="manage-menu" class="admin-content active">
+                <div style="margin-bottom: 2rem; background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 10px;">
+                    <h3>Add New Item</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <input type="text" id="new-item-name" placeholder="Item Name">
+                        <input type="number" id="new-item-price" placeholder="Price (₹)">
+                        <select id="new-item-category">
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Beverages">Beverages</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="addMenuItem()" style="grid-column: span 3;">Add Item</button>
+                    </div>
+                </div>
+                <table id="menu-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menu-tbody">
+                        <!-- Menu management rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="sales-report" class="admin-content">
+                <div class="summary-cards" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                    <div style="background: rgba(197, 160, 89, 0.1); padding: 1.5rem; border-radius: 10px; border: 1px solid var(--primary);">
+                        <h4>Monthly Sales</h4>
+                        <p id="monthly-total" style="font-size: 2rem; font-weight: 700; color: var(--primary);">₹0</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 10px;">
+                        <h4>Total Orders</h4>
+                        <p id="total-orders" style="font-size: 2rem; font-weight: 700;">0</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 10px;">
+                        <h4>Top Item</h4>
+                        <p id="top-item" style="font-size: 2rem; font-weight: 700;">-</p>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Order ID</th>
+                            <th>Amount</th>
+                            <th>Items</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-tbody">
+                        <!-- Sales history rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button onclick="closePayment()" style="position: absolute; right: 20px; top: 20px; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--primary);">Scan to Pay</h2>
+            <p>Order Total: <span id="modal-total">₹0.00</span></p>
+            <div class="qr-code">
+                <img id="qr-img" src="" alt="QR Code" style="width: 100%; height: 100%;">
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">UPI ID: sridharun@upi</p>
+            <button class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;" onclick="completePayment()">I Have Paid</button>
+        </div>
+    </div>
+
+    <!-- Hidden Bill for Printing -->
+    <div id="printable-bill" class="bill-receipt"></div>
+
+    <button class="cart-toggle" onclick="document.getElementById('cart-sidebar').classList.toggle('active')">
+        <i class="fas fa-shopping-cart"></i>
+    </button>
+
+    <script src="app.js"></script>
+</body>
+</html>
